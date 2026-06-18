@@ -330,11 +330,13 @@
 
   .card-tip.cold-tip {
     background: rgba(109, 211, 240, 0.04);
-    border-left-color: var(--ice);}
+    border-left-color: var(--ice);
+  }
 
   .card-tip.milk-tip {
     background: rgba(232, 213, 176, 0.04);
-    border-left-color: var(--milk);}
+    border-left-color: var(--milk);
+  }
 
   /* Hidden cards */
   .card.hidden { display: none; }
@@ -394,7 +396,8 @@
     width: 18px;
     height: 8px;
     border-radius: 1px;
-    border: 1px solid var(--border-bright);}
+    border: 1px solid var(--border-bright);
+  }
 
   .intensity-block.filled { background: var(--espresso); border-color: var(--espresso); }
 
@@ -402,7 +405,8 @@
     font-family: 'Space Mono', monospace;
     font-size: 0.6rem;
     color: var(--text-muted);
-    margin-left: 0.5rem;}
+    margin-left: 0.5rem;
+  }
 
   @media (max-width: 500px) {
     .grid { grid-template-columns: 1fr; }
@@ -665,7 +669,7 @@
       </div>
       <div class="category-badge badge-milk">Mlieko</div>
     </div>
-    <div class="card-desc">Na rozdiel od latte macchiato — tu ide espresso PRVÉ, potom steamed milk. Viac kávy v profile, menej vizuálnych vrstiev. Toto je "latte" čo objednáš v Starbucks.</div>
+    <div class="card-desc">Na rozdiel od latte macchiato — tu ide espresso PRVÉ, potom steamed milk. Viac kávy v profile, menej vizuálnych vrstiev. Toto je "latte" čo objednávaš v Starbucks.</div>
     <div class="card-stats">
       <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">~200–280 ml</div></div>
       <div class="stat"><div class="stat-label">Espresso</div><div class="stat-value espresso">40 ml</div></div>
@@ -823,7 +827,7 @@
       </div>
       <div class="category-badge badge-tea">Čaj</div>
     </div>
-    <div class="card-desc">Stroj pumpuje horúca vodu na čajové vrecúško alebo sypký čaj. Každý program má inú teplotu vody — zelený čaj 70–80°C, čierny 95°C, bylinky ~90°C. Teplota je nastaviteľná.</div>
+    <div class="card-desc">Stroj pumpuje horúcu vodu na čajové vrecúško alebo sypký čaj. Každý program má inú teplotu vody — zelený čaj 70–80°C, čierny 95°C, bylinky ~90°C. Teplota je nastaviteľná.</div>
     <div class="card-stats">
       <div class="stat"><div class="stat-label">Zelený</div><div class="stat-value tea-col">70–80°C</div></div>
       <div class="stat"><div class="stat-label">Čierny</div><div class="stat-value tea-col">95°C</div></div>
@@ -892,13 +896,15 @@
   </div>
 
   <div class="footer-block">
-    <h3>Mletie — jemnosť (J na nádobke)</h3>
+    <h3>Mletie — jemnosť (1–13 na nádobke)</h3>
     <ul>
-      <li><strong>1–2</strong> — veľmi jemné → ristretto, intenzívne espresso</li>
-      <li><strong>3</strong> — stredné → espresso, cappuccino (default)</li>
-      <li><strong>4–5</strong> — hrubé → lungo, filter coffee</li>
+      <li><strong>1–3</strong> — veľmi jemné → ristretto, silné espresso</li>
+      <li><strong>4–6</strong> — jemné → espresso, flat white (default ~5)</li>
+      <li><strong>7–9</strong> — stredné → cappuccino, latte, americano</li>
+      <li><strong>10–11</strong> — hrubé → lungo, long coffee</li>
+      <li><strong>12–13</strong> — veľmi hrubé → filter coffee, jug mode</li>
     </ul>
-    <p style="margin-top: 0.6rem; font-size: 0.65rem; color: var(--text-dim);">Zmenu mletia vždy rob POČAS varenia, nie keď stojí. Efekt nastúpi až po 2–3 šálkach.</p>
+    <p style="margin-top: 0.6rem; font-size: 0.65rem; color: var(--text-dim);">Zmenu mletia rob POČAS varenia (nie keď stojí). Efekt nastúpi až po 2–3 šálkach. Olejnaté tmavé praženie → hrubšie. Svetlé → jemnejšie.</p>
   </div>
 
   <div class="footer-block">
@@ -914,7 +920,7 @@
   <div class="footer-block">
     <h3>Studené recepty — checklist</h3>
     <ul>
-      <li>Naplň pohár ľadom PRED štartu</li>
+      <li>Naplň pohár ľadom PRED štartom</li>
       <li>Použi veľký pohár (min 300 ml)</li>
       <li>Studené mlieko pre Frappé (nie izbovej teploty)</li>
       <li>Pij ihneď — ľad sa topí, pena klesá</li>
