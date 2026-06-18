@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KRUPS EA877D10 — Recepty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0b09;
+    --surface: #161310;
+    --card: #1e1a16;
+    --card-hover: #262118;
+    --border: #2e2820;
+    --border-bright: #3d342a;
+    --espresso: #c8602a;
+    --crema: #d4884a;
+    --gold: #c9a84c;
+    --steam: #7ab8c9;
+    --cold: #4a9bbe;
+    --ice: #6dd3f0;
+    --milk: #e8d5b0;
+    --text: #e8ddd0;
+    --text-muted: #8a7a6a;
+    --text-dim: #5a4e42;
+    --tag-black: #1a0f07;
+    --tag-milk: #1a1208;
+    --tag-cold: #071219;
+    --tag-tea: #071a0f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient noise texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .header {
+    position: relative;
+    z-index: 1;
+    padding: 2.5rem 1.5rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--espresso);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .header h1 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .header h1 span {
+    color: var(--crema);
+  }
+
+  .header-sub {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  /* Steam animation */
+  .steam-bar {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 1rem 0 0;
+    height: 18px;
+    align-items: flex-end;
+  }
+
+  .steam-bar span {
+    display: block;
+    width: 2px;
+    background: linear-gradient(to top, var(--espresso), transparent);
+    border-radius: 2px;
+    animation: steam 2s ease-in-out infinite;
+  }
+
+  .steam-bar span:nth-child(1) { height: 10px; animation-delay: 0s; }
+  .steam-bar span:nth-child(2) { height: 16px; animation-delay: 0.3s; }
+  .steam-bar span:nth-child(3) { height: 8px; animation-delay: 0.6s; }
+  .steam-bar span:nth-child(4) { height: 14px; animation-delay: 0.9s; }
+  .steam-bar span:nth-child(5) { height: 6px; animation-delay: 1.2s; }
+
+  @keyframes steam {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 0.9; transform: scaleY(1.3); }
+  }
+
+  /* Filter tabs */
+  .filters {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border-bright);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--crema);
+    color: var(--crema);
+  }
+
+  .filter-btn.active {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: #fff;
+  }
+
+  /* Legend */
+  .legend {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Grid */
+  .grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    padding: 0;
+  }
+
+  .card {
+    background: var(--card);
+    padding: 1.2rem 1.4rem;
+    cursor: default;
+    transition: background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover { background: var(--card-hover); }
+  .card:hover::before { opacity: 1; }
+
+  .card.black::before { background: var(--espresso); }
+  .card.milk::before { background: var(--milk); }
+  .card.cold::before { background: var(--ice); }
+  .card.tea::before { background: #5aab6a; }
+  .card.other::before { background: var(--gold); }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.7rem;
+  }
+
+  .card-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .card-name-sk {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 0.15rem;
+  }
+
+  .category-badge {
+    flex-shrink: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-left: 0.5rem;
+  }
+
+  .badge-black { background: var(--tag-black); color: var(--espresso); border: 1px solid #2a1a0e; }
+  .badge-milk { background: var(--tag-milk); color: var(--milk); border: 1px solid #2a2010; }
+  .badge-cold { background: var(--tag-cold); color: var(--ice); border: 1px solid #0e2030; }
+  .badge-tea { background: var(--tag-tea); color: #6dd4a0; border: 1px solid #0e2a1a; }
+  .badge-other { background: #120e05; color: var(--gold); border: 1px solid #2a2010; }
+
+  .card-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 0.8rem;
+    font-weight: 300;
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.3rem 0.6rem;
+    min-width: 60px;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+  }
+
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .stat-value.espresso { color: var(--crema); }
+  .stat-value.cold { color: var(--ice); }
+  .stat-value.milk-col { color: var(--milk); }
+  .stat-value.tea-col { color: #6dd4a0; }
+
+  /* Tip row */
+  .card-tip {
+    margin-top: 0.7rem;
+    padding: 0.45rem 0.6rem;
+    background: rgba(200, 96, 42, 0.06);
+    border-left: 2px solid var(--espresso);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    font-weight: 300;
+  }
+
+  .card-tip.cold-tip {
+    background: rgba(109, 211, 240, 0.04);
+    border-left-color: var(--ice);}
+
+  .card-tip.milk-tip {
+    background: rgba(232, 213, 176, 0.04);
+    border-left-color: var(--milk);}
+
+  /* Hidden cards */
+  .card.hidden { display: none; }
+
+  /* Section divider */
+  .section-label {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    padding: 0.6rem 1.4rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .footer-block h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-block p, .footer-block li {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .footer-block ul { padding-left: 1rem; }
+
+  .intensity-bar {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+
+  .intensity-block {
+    width: 18px;
+    height: 8px;
+    border-radius: 1px;
+    border: 1px solid var(--border-bright);}
+
+  .intensity-block.filled { background: var(--espresso); border-color: var(--espresso); }
+
+  .intensity-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-left: 0.5rem;}
+
+  @media (max-width: 500px) {
+    .grid { grid-template-columns: 1fr; }
+    .footer { grid-template-columns: 1fr; }
+    .header { padding: 1.5rem 1rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Bean-to-Cup · Cheat Sheet</div>
+  <h1>KRUPS <span>EA877D10</span></h1>
+  <div class="header-sub">Intuition Experience+ · 21 receptov · všetky kategórie</div>
+  <div class="steam-bar">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all')">Všetky</button>
+  <button class="filter-btn" onclick="filter('black')">☕ Čierna káva</button>
+  <button class="filter-btn" onclick="filter('milk')">🥛 S mliekom</button>
+  <button class="filter-btn" onclick="filter('cold')">🧊 Studené</button>
+  <button class="filter-btn" onclick="filter('tea')">🍵 Čaje</button>
+  <button class="filter-btn" onclick="filter('other')">⚗️ Ostatné</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#c8602a"></div> Čierna káva</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8d5b0"></div> S mliekom</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6dd3f0"></div> Studená</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6dd4a0"></div> Čaj</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div> Ostatné</div>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- ── ČIERNA KÁVA ── -->
+  <div class="section-label">☕ Čierna káva — bez mlieka</div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">01</div>
+        <div class="card-name">Ristretto</div>
+        <div class="card-name-sk">Krátke, husté espresso</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Najkratší, najkoncentrovanejší výstrel. Menej vody prechádza tou istou dávkou mletej kávy — výsledok je sladší, huňatejší, intenzívnejší. Hovorí sa mu "srdce espressa".</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~25 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value espresso">6–9 g</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★★</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Demitasse</div></div>
+    </div>
+    <div class="card-tip">💡 Čím jemnejšie mletie, tým intenzívnejší ristretto. Nastavenie 1–2 na strojčeku.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">02</div>
+        <div class="card-name">Espresso</div>
+        <div class="card-name-sk">Základ všetkého</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Zlatý štandard talianskej kávy. 30 ml tmavohnedého nápoja s krémovou penou (crema) na vrchu. Tá pena nie je len estetika — drží arómy, izoláciu teploty a horký záver.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~40 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value espresso">7–9 g</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★☆</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Espresso</div></div>
+    </div>
+    <div class="card-tip">💡 Správna crema je karamelovo-hnedá. Ak je biela — slabá extrakcia. Ak tmavohnedá — preplnená alebo príliš jemné mletie.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">03</div>
+        <div class="card-name">Doppio</div>
+        <div class="card-name-sk">Dvojité espresso</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Jednoducho dvojnásobná dávka espressa. Základ barista kultúry — prakticky každý "espresso drink" v kaviarni je robený z doppia, nie z jedného shotu.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~80 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value espresso">14–18 g</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★★</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Cappuccino</div></div>
+    </div>
+    <div class="card-tip">💡 EA877D10 má brewing unit 6–10 g — stroj vytvorí dvoje po sebe. Silný nápoj pre ranné prebudenie.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">04</div>
+        <div class="card-name">Lungo</div>
+        <div class="card-name-sk">Dlhé espresso</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Tá istá dávka kávy ako espresso, ale viac vody prechádza cez ňu. Výsledok je horkejší a menej sladký než espresso — viac vody vyextrahuje viac trieslovín. Populárne v strednej Európe.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~80 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value espresso">7–9 g</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★☆☆</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Lungo</div></div>
+    </div>
+    <div class="card-tip">💡 Lungo ≠ Americano. Lungo je silnejší extrahovaný nápoj. Americano je espresso + horúca voda.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">05</div>
+        <div class="card-name">Long Coffee</div>
+        <div class="card-name-sk">Veľká čierna káva</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Väčší objem než lungo, jemnejší profil. Pripomína filtrovanú kávu — vyšší obsah kofeínu pretože viac vody, ale ľahšia na palate. Ranná káva pre tých, čo chcú veľkú porciu.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~120 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value espresso">7–9 g</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★☆☆</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Bežná</div></div>
+    </div>
+    <div class="card-tip">💡 Ideálny pre tých čo pijú "veľkú čiernu" — kompromis medzi espressom a filterkou.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">06</div>
+        <div class="card-name">Americano</div>
+        <div class="card-name-sk">Espresso riedené vodou</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Espresso + horúca voda — nie tá istá vec ako lungo. Voda sa pridáva po ekstrakcii, čo zachováva cremu a mäkší chuťový profil. Populárne v USA ako náhrada filterky.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~120 ml</div></div>
+      <div class="stat"><div class="stat-label">Espresso</div><div class="stat-value espresso">40 ml</div></div>
+      <div class="stat"><div class="stat-label">Voda</div><div class="stat-value espresso">80 ml</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Bežná</div></div>
+    </div>
+    <div class="card-tip">💡 Stroj robí espresso + potom pumpuje horúca vodu. Crema zostane na vrchu ak nepotláčaš šálku.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">07</div>
+        <div class="card-name">Long Black</div>
+        <div class="card-name-sk">Obrátené americano</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">Austrálska/NZ verzia americana — tu sa espresso leje NA horúca vodu (nie naopak). Výsledok: zachovanejšia crema, intenzívnejší chuťový profil. Silnejší a plnší než Americano.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~120 ml</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★☆</div></div>
+      <div class="stat"><div class="stat-label">Poradie</div><div class="stat-value espresso">Voda 1.</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Bežná</div></div>
+    </div>
+    <div class="card-tip">💡 Stroj robí toto automaticky v správnom poradí. Nemusíš nič špeciálne robiť.</div>
+  </div>
+
+  <div class="card black" data-cat="black">
+    <div class="card-top">
+      <div>
+        <div class="card-number">08</div>
+        <div class="card-name">Filter Coffee</div>
+        <div class="card-name-sk">Simulácia filterky</div>
+      </div>
+      <div class="category-badge badge-black">Čierna</div>
+    </div>
+    <div class="card-desc">NOVÉ v EA877D10. Stroj simuluje filtrovanú kávu — dlhší čas extrakcie, nižší tlak, viac vody. Nie je to filterka, ale najbližšia aproximácia na espresso stroji. Jemná, svetlá, veľký objem.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~200 ml</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★☆☆☆</div></div>
+      <div class="stat"><div class="stat-label">Tlak</div><div class="stat-value espresso">Nízky</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Veľká</div></div>
+    </div>
+    <div class="card-tip">💡 Ideálna pre tých čo sú zvyknutí na filterku alebo Nespresso Lungo. Jemné ráno, veľká porcia.</div>
+  </div>
+
+  <!-- ── S MLIEKOM ── -->
+  <div class="section-label">🥛 S mliekom — potrebný mliekarenský systém</div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">09</div>
+        <div class="card-name">Cappuccino</div>
+        <div class="card-name-sk">Rovnaké diely kávy a peny</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">1/3 espresso, 1/3 steamed milk, 1/3 milk foam. Klasika, ktorá dáva zmysel. Pena je hustá a suchá. Pijú ho Taliani iba ráno — po 11:00 ťa tam za cappuccino súdia.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">120–180 ml</div></div>
+      <div class="stat"><div class="stat-label">Espresso</div><div class="stat-value espresso">40 ml</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">~80 ml</div></div>
+      <div class="stat"><div class="stat-label">Pena</div><div class="stat-value milk-col">Hustá</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Studené mlieko z chladničky = lepšia pena. Plnotučné UHT pre najlepší výsledok.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">10</div>
+        <div class="card-name">Italian Cappuccino</div>
+        <div class="card-name-sk">Talianska verzia — menej peny</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">NOVÉ v EA877D10. Autentickejšia talianska verzia cappuccina s jemnejšou penou a viac steamed milk. Menej "sipky peny", viac hodvábu. Teplejší, krémovejší zážitok.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">~150 ml</div></div>
+      <div class="stat"><div class="stat-label">Pena</div><div class="stat-value milk-col">Jemná</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">Viac</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Cappuccino</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Rozdiel od bežného cappuccina: pena je microfoam (hodvábna), nie suchá. Latte art friendly.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">11</div>
+        <div class="card-name">Latte Macchiato</div>
+        <div class="card-name-sk">Mlieko "škvrnaté" espressom</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Najprv sa naleje steamed milk s penou do veľkého pohára — potom sa cez to naleje espresso. Espresso "škvrní" bielu mliečnu hladinu (preto macchiato = škvrna). Jemný, veľký drink.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">~280 ml</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">200+ ml</div></div>
+      <div class="stat"><div class="stat-label">Poradie</div><div class="stat-value milk-col">Mlieko 1.</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Pohár</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Stroj robí poradie automaticky. Výsledok: krásne vrstvy — biela, hnedá, biela pena.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">12</div>
+        <div class="card-name">Caffè Latte</div>
+        <div class="card-name-sk">Espresso s veľa mlieka</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Na rozdiel od latte macchiato — tu ide espresso PRVÉ, potom steamed milk. Viac kávy v profile, menej vizuálnych vrstiev. Toto je "latte" čo objednáš v Starbucks.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">~200–280 ml</div></div>
+      <div class="stat"><div class="stat-label">Espresso</div><div class="stat-value espresso">40 ml</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">~200 ml</div></div>
+      <div class="stat"><div class="stat-label">Pena</div><div class="stat-value milk-col">Tenká</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Café latte = viac mlieka, jemnejšia káva. Latte macchiato = viac peny, vizuálne vrstvy.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">13</div>
+        <div class="card-name">Espresso Macchiato</div>
+        <div class="card-name-sk">Espresso s troškou peny</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Espresso s lyžičkou alebo dvomi steamed milk / foam na vrchu. Minimálna mliečna intervencia — len "škvrna". Pre tých čo chcú espresso ale so zaoblením hrán horkosti.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~50 ml</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">~10 ml</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★☆</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Espresso</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 "Macchiato" z Starbucks (karamel, veľké) je niečo úplne iné. Toto je malé, silné, tradičné.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">14</div>
+        <div class="card-name">Flat White</div>
+        <div class="card-name-sk">Ristretto s microfoamom</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Austrálsky/NZ vynález. Silnejšie espresso (alebo ristretto) + menší objem veľmi jemného microfoamu. Intenzívnejší než latte, menej peny než cappuccino. Barista favorit.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">~150 ml</div></div>
+      <div class="stat"><div class="stat-label">Espresso</div><div class="stat-value espresso">Silné</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value milk-col">Hodváb</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★★★</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Pomer kávy k mlieku je vyšší než latte. Intenzívnejší chuťový zážitok s hodvábnou textúrou.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">15</div>
+        <div class="card-name">Café Crème</div>
+        <div class="card-name-sk">Jemná káva s cremou</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Stredoeurópsky štandard — dlhšia extrakcia s dôrazom na zachovanie cremy. Niečo medzi espressom a longom, s jemnejším profilom. Populárne vo Francúzsku a Švajčiarsku.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value espresso">~100 ml</div></div>
+      <div class="stat"><div class="stat-label">Crema</div><div class="stat-value espresso">Hrubá</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value espresso">★★☆☆</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Bežná</div></div>
+    </div>
+    <div class="card-tip">💡 Francúzska varianta "veľkej čiernej" — jemnejšia, kremovejšia. Bez mlieka, ale s krásnou cremou.</div>
+  </div>
+
+  <div class="card milk" data-cat="milk">
+    <div class="card-top">
+      <div>
+        <div class="card-number">16</div>
+        <div class="card-name">Frothed Milk</div>
+        <div class="card-name-sk">Samotné spienené mlieko</div>
+      </div>
+      <div class="category-badge badge-milk">Mlieko</div>
+    </div>
+    <div class="card-desc">Bez kávy — len steamed a spienené mlieko. Použiješ keď chceš horúce mlieko, pridáš si ho do iného nápoja manuálne, alebo robíš hot chocolate. Tiež dobré pre deti.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value milk-col">120–200 ml</div></div>
+      <div class="stat"><div class="stat-label">Káva</div><div class="stat-value milk-col">Žiadna</div></div>
+      <div class="stat"><div class="stat-label">Pena</div><div class="stat-value milk-col">Nastaviteľná</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Ľubovoľná</div></div>
+    </div>
+    <div class="card-tip milk-tip">🥛 Pridaj kakao do šálky, nalej na to a máš hot chocolate bez espressu. Funguje aj s ovsovým mliekom.</div>
+  </div>
+
+  <!-- ── STUDENÉ ── -->
+  <div class="section-label">🧊 Studené nápoje — NOVÉ v EA877D10 · vyžadujú ľad</div>
+
+  <div class="card cold" data-cat="cold">
+    <div class="card-top">
+      <div>
+        <div class="card-number">17</div>
+        <div class="card-name">Frappé</div>
+        <div class="card-name-sk">Ľadové espresso s mliekom</div>
+      </div>
+      <div class="category-badge badge-cold">Studené</div>
+    </div>
+    <div class="card-desc">NOVÉ. Espresso sa varí priamo na ľad — šokové ochladzovanie zachová arómy. Potom stroj pridá studené mlieko. Výsledok: krémový ľadový drink podobný Starbucks Frappuccino ale krajší.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value cold">~200 ml</div></div>
+      <div class="stat"><div class="stat-label">Ľad</div><div class="stat-value cold">Vyžadovaný</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value cold">Studené</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Pohár</div></div>
+    </div>
+    <div class="card-tip cold-tip">🧊 Naplň pohár ľadom PRED stlačením štartu. Stroj varí na ľad, nie naopak. Veľký pohár = väčší ľad.</div>
+  </div>
+
+  <div class="card cold" data-cat="cold">
+    <div class="card-top">
+      <div>
+        <div class="card-number">18</div>
+        <div class="card-name">Chilled Coffee</div>
+        <div class="card-name-sk">Ľadová čierna káva</div>
+      </div>
+      <div class="category-badge badge-cold">Studené</div>
+    </div>
+    <div class="card-desc">NOVÉ. Espresso varené na ľad bez mlieka. Koncentrovanejšie než frappé, čistý kávový profil. Základ pre domáce "iced americano" — pridaj vodu alebo syrup podľa chuti.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value cold">~120 ml</div></div>
+      <div class="stat"><div class="stat-label">Ľad</div><div class="stat-value cold">Vyžadovaný</div></div>
+      <div class="stat"><div class="stat-label">Mlieko</div><div class="stat-value cold">Žiadne</div></div>
+      <div class="stat"><div class="stat-label">Intenzita</div><div class="stat-value cold">★★★☆</div></div>
+    </div>
+    <div class="card-tip cold-tip">🧊 Pridaj vanilkový syrup + trocha vody = domáci iced americano za 30 sekúnd. Výborný základ.</div>
+  </div>
+
+  <div class="card cold" data-cat="cold">
+    <div class="card-top">
+      <div>
+        <div class="card-number">19</div>
+        <div class="card-name">Nitro Coffee</div>
+        <div class="card-name-sk">Dusíkový efekt</div>
+      </div>
+      <div class="category-badge badge-cold">Studené</div>
+    </div>
+    <div class="card-desc">NOVÉ. Stroj simuluje nitro cold brew textúru — jemné mikrobublinky vytvárajú krémovú penivú konzistenciu bez skutočného N₂. Výsledok je zaujímavý a vizuálne pôsobivý. Inšpirovaný Nitro Brew z Starbucks.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Textúra</div><div class="stat-value cold">Krémová</div></div>
+      <div class="stat"><div class="stat-label">Ľad</div><div class="stat-value cold">Vyžadovaný</div></div>
+      <div class="stat"><div class="stat-label">Pena</div><div class="stat-value cold">Mikro</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Pohár</div></div>
+    </div>
+    <div class="card-tip cold-tip">🧊 Nie je to skutočný nitro (ten je plnený N₂), ale efekt je podobný. Pij ihneď — pena sa rozpadne do pár minút.</div>
+  </div>
+
+  <!-- ── ČAJ ── -->
+  <div class="section-label">🍵 Čaje — horúca voda na čajové vrecúška</div>
+
+  <div class="card tea" data-cat="tea">
+    <div class="card-top">
+      <div>
+        <div class="card-number">20</div>
+        <div class="card-name">Green / Black / Herbal Tea</div>
+        <div class="card-name-sk">Čaje (3 programy)</div>
+      </div>
+      <div class="category-badge badge-tea">Čaj</div>
+    </div>
+    <div class="card-desc">Stroj pumpuje horúca vodu na čajové vrecúško alebo sypký čaj. Každý program má inú teplotu vody — zelený čaj 70–80°C, čierny 95°C, bylinky ~90°C. Teplota je nastaviteľná.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Zelený</div><div class="stat-value tea-col">70–80°C</div></div>
+      <div class="stat"><div class="stat-label">Čierny</div><div class="stat-value tea-col">95°C</div></div>
+      <div class="stat"><div class="stat-label">Bylinky</div><div class="stat-value tea-col">~90°C</div></div>
+      <div class="stat"><div class="stat-label">Šálka</div><div class="stat-value">Ľubovoľná</div></div>
+    </div>
+    <div class="card-tip">💡 Teplota sa dá zmeniť v nastaveniach receptu. Zelený čaj s vriacou vodou zhorkne — nepodceňuj teplotu!</div>
+  </div>
+
+  <!-- ── OSTATNÉ ── -->
+  <div class="section-label">⚗️ Špeciálne funkcie</div>
+
+  <div class="card other" data-cat="other">
+    <div class="card-top">
+      <div>
+        <div class="card-number">21</div>
+        <div class="card-name">Jug / Kávovar mode</div>
+        <div class="card-name-sk">Viacero šálok za sebou</div>
+      </div>
+      <div class="category-badge badge-other">Špeciál</div>
+    </div>
+    <div class="card-desc">NOVÉ v EA877D10. Stroj varí viacero porcií za sebou do kanvice alebo veľkého pohára. Ideálne pre raňajky pre rodinu alebo návštevu. Filter coffee mode kombinovaný s opakovaním.</div>
+    <div class="card-stats">
+      <div class="stat"><div class="stat-label">Porcie</div><div class="stat-value" style="color:var(--gold)">2–4+</div></div>
+      <div class="stat"><div class="stat-label">Objem</div><div class="stat-value" style="color:var(--gold)">400+ ml</div></div>
+      <div class="stat"><div class="stat-label">Typ</div><div class="stat-value" style="color:var(--gold)">Filterka</div></div>
+      <div class="stat"><div class="stat-label">Kanvica</div><div class="stat-value" style="color:var(--gold)">Odporúčaná</div></div>
+    </div>
+    <div class="card-tip">💡 Použi termohrnek alebo predohriatu kanvicu — coffee rýchlo stráca teplotu pri väčšom objeme.</div>
+  </div>
+
+</div><!-- end grid -->
+
+<div class="footer">
+  <div class="footer-block">
+    <h3>Intenzita kávy</h3>
+    <p>4 úrovne — nastav v nastaveniach receptu alebo pri varení.</p>
+    <div class="intensity-bar">
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block"></div>
+      <div class="intensity-block"></div>
+      <div class="intensity-block"></div>
+      <span class="intensity-label">Mild — svetlé</span>
+    </div>
+    <div class="intensity-bar">
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block"></div>
+      <div class="intensity-block"></div>
+      <span class="intensity-label">Medium</span>
+    </div>
+    <div class="intensity-bar">
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block"></div>
+      <span class="intensity-label">Strong</span>
+    </div>
+    <div class="intensity-bar">
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <div class="intensity-block filled"></div>
+      <span class="intensity-label">Extra Strong — NOVÉ</span>
+    </div>
+  </div>
+
+  <div class="footer-block">
+    <h3>Mletie — jemnosť (J na nádobke)</h3>
+    <ul>
+      <li><strong>1–2</strong> — veľmi jemné → ristretto, intenzívne espresso</li>
+      <li><strong>3</strong> — stredné → espresso, cappuccino (default)</li>
+      <li><strong>4–5</strong> — hrubé → lungo, filter coffee</li>
+    </ul>
+    <p style="margin-top: 0.6rem; font-size: 0.65rem; color: var(--text-dim);">Zmenu mletia vždy rob POČAS varenia, nie keď stojí. Efekt nastúpi až po 2–3 šálkach.</p>
+  </div>
+
+  <div class="footer-block">
+    <h3>Mlieko — tipy</h3>
+    <ul>
+      <li>Najlepšie: plnotučné UHT z chladničky (3–5°C)</li>
+      <li>Ovsové mlieko funguje — pena je menej stabilná</li>
+      <li>Po každom mliečnom recepte: automatický rinse ✓</li>
+      <li>Hlboké čistenie každé 3 dni pri dennom používaní</li>
+    </ul>
+  </div>
+
+  <div class="footer-block">
+    <h3>Studené recepty — checklist</h3>
+    <ul>
+      <li>Naplň pohár ľadom PRED štartu</li>
+      <li>Použi veľký pohár (min 300 ml)</li>
+      <li>Studené mlieko pre Frappé (nie izbovej teploty)</li>
+      <li>Pij ihneď — ľad sa topí, pena klesá</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function filter(cat) {
+  const cards = document.querySelectorAll('.card[data-cat]');
+  const btns = document.querySelectorAll('.filter-btn');
+  const labels = document.querySelectorAll('.section-label');
+
+  btns.forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  cards.forEach(c => {
+    if (cat === 'all' || c.dataset.cat === cat) {
+      c.classList.remove('hidden');
+    } else {
+      c.classList.add('hidden');
+    }
+  });
+
+  // Show/hide section labels based on visible cards
+  labels.forEach(label => {
+    let next = label.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('section-label')) {
+      if (next.classList.contains('card') && !next.classList.contains('hidden')) {
+        hasVisible = true;
+        break;
+      }
+      next = next.nextElementSibling;
+    }
+    label.style.display = hasVisible ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
